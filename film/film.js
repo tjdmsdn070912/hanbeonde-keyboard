@@ -25,6 +25,13 @@
   var KEY = "hanbeonde-film-v1", PHOTO_KEY = "hanbeonde-film-photo";
   var photo = null;
   try { photo = localStorage.getItem(PHOTO_KEY); } catch (e) { photo = null; }
+  // 같은 폴더에 selfie.jpg 가 있으면 기본 셀카로 쓴다 (없으면 그림)
+  var fileSelfie = null;
+  (function () {
+    var im = new Image();
+    im.onload = function () { fileSelfie = "selfie.jpg"; if (scene === 0) renderMsgs(false); };
+    im.src = "selfie.jpg";
+  })();
   var cfg = {};
   function loadCfg() {
     var saved = {};
@@ -161,7 +168,7 @@
         prevWho = null;
         return;
       }
-      var body = m.img ? '<div class="photo">' + (photo ? '<img src="' + photo + '" alt="셀카 사진">' : SELFIE) + "</div>" : '<div class="bub">' + esc(m.text) + "</div>";
+      var body = m.img ? '<div class="photo">' + (photo || fileSelfie ? '<img src="' + (photo || fileSelfie) + '" alt="셀카 사진">' : SELFIE) + "</div>" : '<div class="bub">' + esc(m.text) + "</div>";
       var meta = '<div class="meta">' + (m.unread ? '<span class="unread">' + m.unread + "</span>" : "") + "<span>" + esc(m.time || "") + "</span></div>";
       if (m.me) {
         html += '<div class="m me' + (isLast ? " new" : "") + '"><div><div class="row">' + body + meta + "</div></div></div>";

@@ -8,3 +8,4 @@ android/local.properties
 desktop/build/
 desktop/dist/
 *.spec
+film/selfie.jpg
