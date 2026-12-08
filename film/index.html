@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>한번더! 촬영용 화면</title>
+<style>
+/* Layout: 화면 전체가 PC 메신저 창 (16:9 녹화용). 장면에 따라 메신저 / 다운로드 페이지 / 리포트 창으로 바뀐다 */
+:root{
+  --ink:#1b2321; --ink-2:#56625f; --ink-3:#8a9592;
+  --desk:#2b3442;
+  --win:#ffffff; --rail:#eef1f4; --list:#f7f8fa; --line:#e1e6ea;
+  --chat:#e8eef2; --me:#4b6bfb; --me-ink:#ffffff;
+  --brand:#0e6b63; --brand-soft:#dcefec; --warn:#d6363a; --warn-soft:#fdecec;
+  --s1:#2a78d6; --s2:#eb6834;
+  --font:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--desk);font-family:var(--font);color:var(--ink);font-size:15px;overflow:hidden;-webkit-font-smoothing:antialiased}
+button{font:inherit;cursor:pointer;color:inherit}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+
+.stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:18px}
+.window{width:100%;height:100%;max-width:1600px;background:var(--win);border-radius:12px;overflow:hidden;box-shadow:0 30px 70px -20px rgba(0,0,0,.55);display:flex;flex-direction:column}
+.titlebar{height:34px;flex:none;display:flex;align-items:center;gap:8px;padding:0 12px;background:#f3f5f7;border-bottom:1px solid var(--line);font-size:12.5px;color:var(--ink-2)}
+.titlebar .dots{display:flex;gap:7px;margin-right:6px}
+.titlebar .dots i{width:11px;height:11px;border-radius:50%;background:#d7dce1;display:block}
+.titlebar .tray{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:12px}
+.tray .badge{display:none;align-items:center;gap:5px;background:var(--brand-soft);color:var(--brand);font-weight:700;padding:3px 9px;border-radius:999px}
+.tray .badge.on{display:inline-flex}
+.tray .badge::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--brand)}
+.view{flex:1;min-height:0;display:none}
+.view.on{display:flex}
+
+/* ---------- 메신저 ---------- */
+.rail{width:64px;background:var(--rail);border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:18px;padding:18px 0;color:#9aa5ad}
+.rail svg{width:24px;height:24px}
+.rail .on{color:var(--ink)}
+.rooms{width:290px;background:var(--list);border-right:1px solid var(--line);display:flex;flex-direction:column}
+.rooms h2{margin:0;padding:18px 18px 10px;font-size:18px}
+.room{display:grid;grid-template-columns:46px 1fr auto;gap:12px;align-items:center;padding:10px 16px;cursor:default}
+.room.on{background:#e7ecf0}
+.room b{display:block;font-size:14.5px;font-weight:700}
+.room span{display:block;font-size:12.5px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:170px;margin-top:2px}
+.room time{white-space:nowrap;font-size:11.5px;color:var(--ink-3);align-self:start;margin-top:4px}
+.av{width:46px;height:46px;border-radius:17px;display:grid;place-items:center;color:#fff;font-weight:700;font-size:15px;flex:none}
+.av.sm{width:38px;height:38px;border-radius:14px;font-size:13px}
+.chat{flex:1;min-width:0;display:flex;flex-direction:column;position:relative}
+.chat-top{height:62px;flex:none;display:flex;align-items:center;gap:12px;padding:0 20px;border-bottom:1px solid var(--line)}
+.chat-top b{font-size:16.5px}
+.chat-top small{color:var(--ink-3);font-size:13px}
+.msgs{flex:1;overflow-y:auto;background:var(--chat);padding:18px 26px 22px;display:flex;flex-direction:column;gap:9px}
+.date{align-self:center;font-size:12px;color:var(--ink-2);background:rgba(255,255,255,.75);padding:4px 12px;border-radius:999px;margin:10px 0 4px}
+.m{display:flex;gap:9px;align-items:flex-start;max-width:62%}
+.m .who{font-size:12.5px;color:var(--ink-2);margin:0 0 4px 2px}
+.m .row{display:flex;align-items:flex-end;gap:6px}
+.bub{background:#fff;padding:9px 13px;border-radius:4px 15px 15px 15px;line-height:1.5;white-space:pre-wrap;word-break:break-word;font-size:15px}
+.meta{display:flex;flex-direction:column;align-items:flex-end;font-size:11px;color:var(--ink-3);white-space:nowrap;gap:1px}
+.meta .unread{color:#e0a800;font-weight:700;font-size:11.5px}
+.m.me{align-self:flex-end;flex-direction:row-reverse}
+.m.me .row{flex-direction:row-reverse}
+.m.me .bub{background:var(--me);color:var(--me-ink);border-radius:15px 4px 15px 15px}
+.m.me .meta{align-items:flex-start}
+.photo{border-radius:14px;overflow:hidden;width:220px;background:#fff;line-height:0}
+.photo svg,.photo img{width:220px;height:260px;display:block;object-fit:cover}
+.m.new{animation:rise .25s ease-out}
+@keyframes rise{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}}
+.typing .bub{display:flex;gap:4px;padding:12px 14px}
+.typing .bub i{width:7px;height:7px;border-radius:50%;background:#aab4ba;animation:blink 1s infinite}
+.typing .bub i:nth-child(2){animation-delay:.15s}.typing .bub i:nth-child(3){animation-delay:.3s}
+@keyframes blink{0%,100%{opacity:.3}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.m.new{animation:none}.typing .bub i{animation:none}}
+
+.composer{flex:none;border-top:1px solid var(--line);background:#fff;padding:12px 16px 14px;display:flex;gap:12px;align-items:flex-end;position:relative}
+.field{position:relative;flex:1;min-height:76px}
+.field .back,.field textarea{font:16px/1.6 var(--font);padding:6px 4px;margin:0;border:0;white-space:pre-wrap;word-wrap:break-word;overflow-wrap:break-word;letter-spacing:0}
+.field .back{position:absolute;inset:0;color:transparent;pointer-events:none;overflow:hidden}
+.field .back mark{color:transparent;background:rgba(214,54,58,.12);border-radius:3px;text-decoration:underline wavy var(--warn);text-decoration-thickness:1.6px;text-underline-offset:5px}
+.field textarea{position:relative;display:block;width:100%;height:76px;resize:none;outline:none;background:transparent;color:var(--ink)}
+.field textarea::placeholder{color:#b3bcc2}
+.send{border:0;background:#e9edf0;color:#9aa5ad;border-radius:10px;padding:10px 20px;font-weight:700;font-size:14.5px}
+.send.ready{background:var(--me);color:#fff}
+
+/* 한번더! 경고 위젯 */
+.ov{position:absolute;right:26px;bottom:118px;width:430px;background:#fff;border-radius:16px;box-shadow:0 22px 50px -14px rgba(10,30,26,.42),0 0 0 1px rgba(10,30,26,.08);padding:16px 18px 14px;display:none;z-index:5}
+.ov.on{display:block;animation:pop .18s ease-out}
+@keyframes pop{from{transform:translateY(10px) scale(.98);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.ov.on{animation:none}}
+.ov::after{content:"";position:absolute;bottom:-8px;right:60px;width:14px;height:14px;background:#fff;transform:rotate(45deg);box-shadow:3px 3px 4px -2px rgba(10,30,26,.12)}
+.ov-head{display:flex;gap:10px;align-items:flex-start}
+.ov-icon{width:34px;height:34px;border-radius:10px;background:var(--warn-soft);display:grid;place-items:center;flex:none;font-size:18px}
+.ov-head strong{display:block;font-size:16px;line-height:1.35}
+.ov-head small{display:block;font-size:12.5px;color:var(--ink-2);margin-top:3px;line-height:1.45}
+.ov-head small mark{background:none;color:var(--warn);font-weight:700}
+.ov-x{margin-left:auto;border:0;background:none;color:var(--ink-3);font-size:20px;line-height:1;padding:0 2px}
+.ov-label{font-size:12px;color:var(--brand);font-weight:700;margin:12px 0 7px}
+.chips{display:flex;flex-direction:column;gap:7px}
+.chip{text-align:left;border:1.5px solid #bfe0da;background:#f3faf8;color:#0b5751;border-radius:12px;padding:10px 13px;font-size:15px;font-weight:600;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.chip span{font-size:12px;font-weight:700;color:var(--brand);opacity:0;transition:opacity .12s}
+.chip:hover,.chip.hot{background:var(--brand);border-color:var(--brand);color:#fff}
+.chip:hover span,.chip.hot span{opacity:1;color:#fff}
+.ov-acts{display:flex;gap:8px;margin-top:10px}
+.ov-acts button{flex:1;border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px;font-size:13.5px}
+.ov-acts .ghost{color:var(--ink-2)}
+.ov-brand{display:flex;align-items:center;gap:6px;margin-top:10px;font-size:11.5px;color:var(--ink-3)}
+.ov-brand b{color:var(--brand)}
+.toolbar{position:absolute;left:16px;right:16px;top:-40px;height:32px;display:none;align-items:center;gap:8px;font-size:13px}
+.toolbar.on{display:flex}
+.toolbar .pill{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.toolbar .pill.ok{background:var(--brand-soft);color:var(--brand)}
+.toolbar .pill.bad{background:var(--warn-soft);color:var(--warn)}
+
+/* ---------- 다운로드 페이지 ---------- */
+.web{flex-direction:column;background:#f6f8f8}
+.webbar{height:46px;flex:none;display:flex;align-items:center;gap:12px;padding:0 16px;background:#fff;border-bottom:1px solid var(--line)}
+.webbar .nav{display:flex;gap:10px;color:#a5afb5;font-size:18px}
+.webbar .q{flex:1;max-width:620px;height:30px;border-radius:999px;background:#f0f3f4;display:flex;align-items:center;padding:0 14px;font-size:13.5px;color:var(--ink-2);gap:8px}
+.webbody{flex:1;overflow:auto;padding:46px 20px}
+.search{max-width:760px;margin:0 auto 26px;display:flex;gap:10px}
+.search .box{flex:1;height:52px;border:2px solid var(--brand);border-radius:14px;background:#fff;display:flex;align-items:center;padding:0 18px;font-size:18px;font-weight:600}
+.search .box .caret{display:inline-block;width:2px;height:22px;background:var(--ink);margin-left:2px;animation:caret 1s steps(1) infinite}
+@keyframes caret{50%{opacity:0}}
+.search button{border:0;background:var(--brand);color:#fff;border-radius:14px;padding:0 24px;font-weight:700;font-size:16px}
+.result{max-width:760px;margin:0 auto;background:#fff;border:1px solid var(--line);border-radius:18px;padding:26px;display:grid;grid-template-columns:96px 1fr;gap:22px;opacity:0;transform:translateY(8px);transition:all .3s}
+.result.on{opacity:1;transform:none}
+.appicon{width:96px;height:96px;border-radius:24px;background:var(--brand);display:grid;place-items:center}
+.appicon svg{width:62px;height:62px}
+.result h3{margin:2px 0 4px;font-size:24px}
+.result .tag{color:var(--ink-2);margin:0 0 12px;font-size:15px}
+.result ul{margin:0 0 18px;padding:0;list-style:none;display:grid;gap:7px;font-size:14.5px;color:var(--ink-2)}
+.result li::before{content:"✓";color:var(--brand);font-weight:700;margin-right:8px}
+.dl{display:flex;align-items:center;gap:14px}
+.dl button{border:0;background:var(--brand);color:#fff;border-radius:12px;padding:12px 26px;font-weight:700;font-size:16px;min-width:180px}
+.dl button.done{background:#14866d}
+.bar{flex:1;max-width:280px;height:8px;background:#e5ecea;border-radius:4px;overflow:hidden;display:none}
+.bar.on{display:block}
+.bar span{display:block;height:100%;width:0;background:var(--brand);transition:width .1s linear}
+.dl small{color:var(--ink-2);font-size:13px}
+
+/* ---------- 리포트 ---------- */
+.report{flex-direction:column;background:#f3f6f5}
+.rep-head{padding:26px 34px 10px;display:flex;align-items:flex-end;justify-content:space-between;gap:20px}
+.rep-head .brand{display:flex;align-items:center;gap:10px;color:var(--brand);font-weight:800;font-size:15px}
+.rep-head .brand i{width:26px;height:26px;border-radius:8px;background:var(--brand);display:grid;place-items:center}
+.rep-head h1{margin:8px 0 0;font-size:26px;letter-spacing:-.3px}
+.rep-head p{margin:4px 0 0;color:var(--ink-2)}
+.rep-grid{flex:1;min-height:0;display:grid;grid-template-columns:1.1fr 1fr;grid-template-rows:auto 1fr;gap:16px;padding:12px 34px 30px}
+.hero{grid-column:1/3;background:linear-gradient(120deg,#0e6b63,#14866d);color:#fff;border-radius:20px;padding:26px 30px;display:flex;align-items:center;gap:40px}
+.hero .big{font-size:54px;font-weight:800;letter-spacing:-1px;line-height:1;font-variant-numeric:tabular-nums}
+.hero .big small{font-size:22px;font-weight:700;margin-left:4px}
+.hero .lbl{font-size:15px;opacity:.85;margin-bottom:8px}
+.hero .msg{font-size:26px;font-weight:800;line-height:1.35}
+.hero .msg em{font-style:normal;background:rgba(255,255,255,.18);padding:0 8px;border-radius:8px}
+.hero .sep{width:1px;align-self:stretch;background:rgba(255,255,255,.25)}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px 22px;min-height:0;display:flex;flex-direction:column}
+.card h2{margin:0;font-size:16px}
+.card .sub{margin:3px 0 12px;font-size:13px;color:var(--ink-3)}
+.legend{display:flex;gap:16px;font-size:13px;color:var(--ink-2);margin-bottom:8px}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.chart{flex:1;min-height:0;display:flex}
+.chart svg{width:100%;height:100%}
+.chart text{font-family:var(--font);font-size:12px;fill:var(--ink-3)}
+.words{display:flex;flex-direction:column;gap:12px;margin-top:4px}
+.w{display:grid;grid-template-columns:118px 1fr 64px;gap:12px;align-items:center;font-size:15px}
+.w .bar2{height:10px;background:#edf1f0;border-radius:5px;overflow:hidden}
+.w .bar2 span{display:block;height:100%;background:var(--s2);border-radius:0 5px 5px 0}
+.w .c{text-align:right;color:var(--ink-2);font-variant-numeric:tabular-nums;font-size:14px}
+.w .c b{color:var(--brand)}
+.mission{margin-top:auto;padding-top:16px;border-top:1px solid var(--line);display:flex;align-items:center;gap:14px}
+.mission .medal{width:44px;height:44px;border-radius:14px;background:#fbf1dc;color:#b7791f;display:grid;place-items:center;font-size:22px}
+.mission b{display:block;font-size:14.5px}
+.mission small{color:var(--ink-2);font-size:13px}
+
+/* ---------- 연출 패널 ---------- */
+.dot{position:fixed;left:6px;bottom:6px;width:14px;height:14px;border-radius:50%;background:rgba(255,255,255,.12);border:0;z-index:40}
+.director{position:fixed;right:16px;bottom:16px;width:380px;max-height:calc(100% - 32px);overflow:auto;background:#121a19;color:#d9e4e1;border-radius:14px;box-shadow:0 20px 50px rgba(0,0,0,.5);z-index:50;font-size:13px;display:none}
+.director.on{display:block}
+.director header{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid rgba(255,255,255,.08)}
+.director header b{font-size:14px}
+.director header button{border:0;background:none;color:#8fa39e;font-size:18px}
+.director section{padding:10px 14px;border-bottom:1px solid rgba(255,255,255,.08)}
+.director h4{margin:0 0 8px;font-size:11.5px;color:#8fa39e;font-weight:500;letter-spacing:.3px}
+.scenes{display:grid;gap:5px}
+.scenes button{display:grid;grid-template-columns:22px 1fr;gap:8px;text-align:left;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.03);border-radius:8px;padding:7px 10px;color:#d9e4e1}
+.scenes button kbd{font-family:inherit;color:#7cd6c8;font-weight:700}
+.scenes button small{display:block;color:#8fa39e;font-size:11.5px;margin-top:1px}
+.scenes button.on{border-color:#2fa595;background:rgba(47,165,149,.16)}
+.acts{display:flex;flex-wrap:wrap;gap:6px}
+.acts button{border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);border-radius:8px;padding:7px 10px;color:#e6efed}
+.acts button.main{background:#2fa595;border-color:#2fa595;color:#fff;font-weight:700}
+.director label{display:block;font-size:11.5px;color:#8fa39e;margin:8px 0 3px}
+.director input,.director textarea{width:100%;background:#0b1110;border:1px solid rgba(255,255,255,.12);border-radius:7px;color:#e6efed;padding:6px 8px;font:13px var(--font)}
+.director textarea{height:62px;resize:vertical}
+.director .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.director .tip{color:#8fa39e;line-height:1.55}
+.director .tip kbd{background:rgba(255,255,255,.08);border-radius:4px;padding:0 5px;font-family:inherit;color:#e6efed}
+.hint{position:fixed;left:50%;top:14px;transform:translateX(-50%);background:rgba(18,26,25,.9);color:#e6efed;padding:8px 14px;border-radius:10px;font-size:13px;z-index:60;display:none}
+.hint.on{display:block}
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="window" id="win">
+    <div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span id="win-title">메신저</span>
+      <span class="tray"><span class="badge" id="tray-badge">한번더! 켜짐</span><span id="clock">오후 3:16</span></span></div>
+
+    <!-- 메신저 -->
+    <div class="view on" id="v-chat">
+      <nav class="rail" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/></svg>
+        <svg class="on" viewBox="0 0 24 24" fill="currentColor"><path d="M4 4h16v12H9l-5 4z"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="1.5"/><circle cx="5" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>
+      </nav>
+      <aside class="rooms"><h2>채팅</h2><div id="room-list"></div></aside>
+      <section class="chat">
+        <div class="chat-top"><div class="av sm" id="top-av"></div><div><b id="top-name"></b> <small id="top-cnt"></small></div></div>
+        <div class="msgs" id="msgs"></div>
+        <div class="composer">
+          <div class="toolbar" id="toolbar"></div>
+          <div class="field"><div class="back" id="back" aria-hidden="true"></div><textarea id="input" placeholder="메시지를 입력하세요" spellcheck="false" aria-label="메시지 입력"></textarea></div>
+          <button class="send" id="send">전송</button>
+        </div>
+        <div class="ov" id="ov" role="dialog" aria-labelledby="ov-title">
+          <div class="ov-head"><span class="ov-icon">⚠️</span><div><strong id="ov-title"></strong><small id="ov-sub"></small></div><button class="ov-x" id="ov-x" aria-label="닫기">×</button></div>
+          <div class="ov-label">이렇게 바꿔서 보내 볼까요?</div>
+          <div class="chips" id="chips"></div>
+          <div class="ov-acts"><button id="ov-edit">직접 고칠게요</button><button class="ghost" id="ov-keep">그대로 보낼게요</button></div>
+          <div class="ov-brand"><b id="ov-app">한번더!</b> · 이 컴퓨터 안에서만 분석해요</div>
+        </div>
+      </section>
+    </div>
+
+    <!-- 다운로드 페이지 -->
+    <div class="view web" id="v-web">
+      <div class="webbar"><span class="nav" aria-hidden="true">‹ ›</span><div class="q">🔍 <span id="web-q-top"></span></div></div>
+      <div class="webbody">
+        <div class="search"><div class="box"><span id="web-q"></span><span class="caret"></span></div><button id="web-go">검색</button></div>
+        <div class="result" id="result">
+          <div class="appicon"><svg viewBox="0 0 48 48"><path fill="#fff" d="M9 9h30a4 4 0 0 1 4 4v15a4 4 0 0 1-4 4H22l-8 7v-7H9a4 4 0 0 1-4-4V13a4 4 0 0 1 4-4z"/><path d="M13 22q2.5-4 5 0t5 0t5 0t5 0" stroke="#d6363a" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg></div>
+          <div>
+            <h3 id="res-name"></h3>
+            <p class="tag">보내기 전에 한 번 더, 내 말을 다듬어 주는 키보드</p>
+            <ul><li>외모 비하·욕설을 보내기 전에 알려 줘요</li><li>원래 하려던 말은 살리고 상처 주지 않는 말로 바꿔 줘요</li><li>대화 내용은 내 기기 안에서만 분석해요</li></ul>
+            <div class="dl"><button id="dl-btn">무료 다운로드</button><div class="bar" id="dl-bar"><span id="dl-fill"></span></div><small id="dl-txt"></small></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 리포트 -->
+    <div class="view report" id="v-report">
+      <div class="rep-head"><div><div class="brand"><i><svg viewBox="0 0 48 48" width="18" height="18"><path fill="#fff" d="M9 9h30a4 4 0 0 1 4 4v15a4 4 0 0 1-4 4H22l-8 7v-7H9a4 4 0 0 1-4-4V13a4 4 0 0 1 4-4z"/></svg></i><span id="rep-app"></span></div>
+        <h1>이번 주 말 습관 리포트</h1><p id="rep-range"></p></div></div>
+      <div class="rep-grid">
+        <div class="hero">
+          <div><div class="lbl">이번 주 바꾼 표현</div><div class="big"><span id="rep-changed"></span><small>개</small></div></div>
+          <div class="sep"></div>
+          <div class="msg" id="rep-msg"></div>
+        </div>
+        <div class="card"><h2>요일별 기록</h2><p class="sub">지난주보다 상처 주는 표현을 덜 썼어요</p>
+          <div class="legend"><span><i style="background:var(--s2)"></i>감지된 표현</span><span><i style="background:var(--s1)"></i>바꿔서 보냄</span></div>
+          <div class="chart" id="chart"></div></div>
+        <div class="card"><h2>내가 자주 쓴 표현</h2><p class="sub">이번 주에 감지된 표현과 바꾼 횟수</p>
+          <div class="words" id="words"></div>
+          <div class="mission"><span class="medal">★</span><div><b>칭찬 미션 달성: 친구의 노력 칭찬하기 3회</b><small>배지 「칭찬 장인」을 받았어요</small></div></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<button class="dot" id="dot" aria-label="연출 패널 열기"></button>
+<div class="hint" id="hint"></div>
+<div class="director" id="director" role="dialog" aria-label="연출 패널">
+  <header><b>🎬 촬영 연출 패널</b><button id="dir-x" aria-label="패널 닫기">×</button></header>
+  <section><h4>장면 (숫자 키 1~6)</h4><div class="scenes" id="scenes"></div></section>
+  <section><h4>지금 장면</h4><div class="acts">
+    <button class="main" id="auto">▶ 대사 자동 입력</button><button id="restart">↺ 처음부터</button><button id="fs">⛶ 전체 화면</button></div>
+    <p class="tip" id="scene-tip"></p></section>
+  <section><h4>대본 바꾸기</h4>
+    <div class="row2"><div><label for="c-app">서비스 이름</label><input id="c-app"></div><div><label for="c-me">주인공(나)</label><input id="c-me"></div></div>
+    <div class="row2"><div><label for="c-f1">친구 1 (셀카·답장)</label><input id="c-f1"></div><div><label for="c-f2">친구 2</label><input id="c-f2"></div></div>
+    <label for="c-photo">#2 민준 셀카 사진 (배우 사진으로 바꾸기)</label>
+    <div class="acts"><input id="c-photo" type="file" accept="image/*" style="flex:1"><button id="c-photo-x">그림으로 되돌리기</button></div>
+    <label for="c-s1">#2 단톡에 보낼 말</label><input id="c-s1">
+    <label for="c-s4">#6 입력할 말</label><input id="c-s4">
+    <label for="c-s4flag">#6 경고할 부분</label><input id="c-s4flag">
+    <label for="c-warn">경고 문구</label><input id="c-warn">
+    <label for="c-s4sugs">#6 추천 표현 (한 줄에 하나, 첫 줄을 고르면 돼요)</label><textarea id="c-s4sugs"></textarea>
+    <label for="c-reply">#6 친구 답장</label><input id="c-reply">
+    <div class="row2"><div><label for="c-s5">#6 빠른 컷 입력</label><input id="c-s5"></div><div><label for="c-s5flag">경고할 부분</label><input id="c-s5flag"></div></div>
+    <div class="row2"><div><label for="c-changed">리포트: 바꾼 표현 수</label><input id="c-changed" type="number" min="1"></div><div><label for="c-pct">리포트: 줄어든 비율(%)</label><input id="c-pct" type="number" min="1" max="99"></div></div>
+    <div class="acts" style="margin-top:10px"><button id="c-reset">기본 대본으로 되돌리기</button></div>
+  </section>
+  <section class="tip">
+    촬영 팁: 이 패널은 <kbd>`</kbd> 키나 왼쪽 아래 작은 점으로 열고 닫아요. 브라우저에서 <kbd>F11</kbd>로 전체 화면을 켠 뒤 녹화하세요. 입력은 키보드로 직접 쳐도 되고, <kbd>Ctrl</kbd>+<kbd>Enter</kbd>를 누르면 대사가 자동으로 입력돼요.
+  </section>
+</div>
+
+<script src="words.js"></script>
+<script src="hanbeonde-engine.js"></script>
+<script src="film.js"></script>
+</body>
+</html>
