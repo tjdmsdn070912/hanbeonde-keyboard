@@ -173,6 +173,92 @@ button:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px soli
 .mission b{display:block;font-size:14.5px}
 .mission small{color:var(--ink-2);font-size:13px}
 
+/* ---------- 휴대폰 화면 (390×844를 창 크기에 맞춰 확대·축소) ---------- */
+.statusbar,.kbd,.back-arrow,.send-ic{display:none}
+body.phone .stage{padding:0}
+body.phone .window{width:390px;height:844px;max-width:none;flex:none;border-radius:52px;border:11px solid #0b0d10;box-shadow:0 0 0 2px #2c3138,0 40px 80px -20px rgba(0,0,0,.7);transform-origin:center center;position:relative}
+body.phone .titlebar{display:none}
+body.phone .statusbar{display:flex;height:46px;flex:none;align-items:center;justify-content:space-between;padding:6px 28px 0 34px;font-size:15px;background:#fff;position:relative}
+body.phone .statusbar::after{content:"";position:absolute;left:50%;top:9px;width:108px;height:30px;border-radius:20px;background:#0b0d10;transform:translateX(-50%)}
+.sb-app{display:none;margin-right:auto;margin-left:10px;font-size:11px;font-weight:800;color:var(--brand);background:var(--brand-soft);padding:2px 7px;border-radius:999px}
+body.phone .sb-app.on{display:inline-block}
+.sb-icons{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700}
+.sig{display:inline-flex;align-items:flex-end;gap:2px;height:11px}
+.sig i{display:block;width:3px;background:#1b2321;border-radius:1px}
+.sig i:nth-child(1){height:4px}.sig i:nth-child(2){height:6px}.sig i:nth-child(3){height:8px}.sig i:nth-child(4){height:11px}
+.bat{display:inline-block;width:24px;height:12px;border:1.5px solid #1b2321;border-radius:4px;padding:1.5px;position:relative}
+.bat i{display:block;height:100%;width:75%;background:#1b2321;border-radius:1.5px}
+body.phone .rail,body.phone .rooms{display:none}
+body.phone .chat-top{height:54px;padding:0 14px;gap:10px}
+body.phone .back-arrow{display:block;font-size:30px;line-height:1;color:var(--ink);margin-top:-3px}
+body.phone .chat-top b{font-size:16px}
+body.phone .msgs{padding:12px 12px 14px;gap:7px}
+body.phone .m{max-width:84%}
+body.phone .bub{font-size:14.5px;padding:8px 12px}
+body.phone .photo,body.phone .photo svg,body.phone .photo img{width:170px;height:200px}
+body.phone .date{font-size:11.5px}
+body.phone .composer{padding:7px 10px;gap:8px;align-items:center}
+body.phone .field{min-height:0;background:#f1f3f5;border-radius:20px;padding:0 10px}
+body.phone .field .back,body.phone .field textarea{font-size:15px;line-height:1.4;padding:8px 2px}
+body.phone .field textarea{height:37px;overflow:hidden}
+body.phone .field .back{left:10px;right:10px}
+body.phone .send{width:36px;height:36px;border-radius:50%;padding:0;display:grid;place-items:center;flex:none}
+body.phone .send-txt{display:none}
+body.phone .send-ic{display:block;width:18px;height:18px}
+body.phone .toolbar{display:none !important}
+body.phone .kbd{display:flex;flex-direction:column;flex:none;background:#d3d8dc;padding:6px 3px 22px}
+body.phone .kbd.hide{display:none}
+.kbd-strip{height:34px;display:flex;align-items:center;padding:0 8px;font-size:12.5px}
+.kbd-strip .pill{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:999px;font-weight:700}
+.kbd-strip .pill.ok{background:var(--brand-soft);color:var(--brand)}
+.kbd-strip .pill.bad{background:var(--warn-soft);color:var(--warn)}
+.kbd-keys{display:flex;flex-direction:column;gap:9px;padding:4px 0 0}
+.krow{display:flex;gap:5px;justify-content:center;padding:0 2px}
+.krow span{flex:1;height:42px;border-radius:6px;background:#fff;display:grid;place-items:center;font-size:19px;color:#1b2321;box-shadow:0 1px 0 rgba(0,0,0,.25);transition:background .05s}
+.krow span.sp{background:#aeb6bd;font-size:14px}
+.krow span.wide{flex:4.5;font-size:13px;color:#56625f}
+.krow span.mid{flex:1.45}
+.krow span.press{background:#9ea7ae;transform:translateY(1px)}
+.krow span.sp.press{background:#fff}
+.krow.r2{padding:0 18px}
+/* 휴대폰: 경고는 키보드 자리에 뜨고, 입력창은 그대로 보인다 */
+body.phone .ov{position:relative;right:auto;bottom:auto;width:auto;flex:none;border-radius:0;padding:12px 14px 22px;box-shadow:none;border-top:1px solid var(--line);background:#fff}
+body.phone .chat.warn .kbd{display:none}
+body.phone .ov-label{margin:8px 0 6px}
+body.phone .ov::after{display:none}
+body.phone .ov-head strong{font-size:15px}
+body.phone .chip{font-size:14.5px;padding:9px 12px}
+body.phone .web .webbar{height:auto;padding:8px 12px;background:#f3f5f7}
+body.phone .web .webbar .nav{display:none}
+body.phone .web .webbar .q{max-width:none;height:36px;border-radius:12px;background:#fff;border:1px solid var(--line)}
+body.phone .webbody{padding:22px 14px}
+body.phone .search{margin-bottom:16px}
+body.phone .search .box{height:46px;font-size:16px;padding:0 14px}
+body.phone .search button{padding:0 14px;font-size:14px;border-radius:12px}
+body.phone .result{grid-template-columns:1fr;padding:20px;gap:14px}
+body.phone .appicon{width:72px;height:72px;border-radius:18px}
+body.phone .appicon svg{width:46px;height:46px}
+body.phone .result h3{font-size:21px}
+body.phone .result .tag{font-size:14px}
+body.phone .result ul{font-size:13.5px}
+body.phone .dl{flex-direction:column;align-items:stretch;gap:10px}
+body.phone .dl button{width:100%}
+body.phone .bar{max-width:none}
+body.phone .report{overflow-y:auto;display:none}
+body.phone .report.on{display:block}
+body.phone .rep-head{padding:18px 18px 6px}
+body.phone .rep-head h1{font-size:22px}
+body.phone .rep-head p{font-size:12.5px}
+body.phone .rep-grid{display:flex;flex-direction:column;padding:10px 14px 24px;gap:12px}
+body.phone .hero{flex-direction:column;align-items:flex-start;gap:14px;padding:22px}
+body.phone .hero .sep{display:none}
+body.phone .hero .big{font-size:48px}
+body.phone .hero .msg{font-size:21px}
+body.phone .card{padding:16px}
+body.phone .chart{height:190px;flex:none}
+body.phone .w{grid-template-columns:86px 1fr 58px;font-size:14px;gap:8px}
+body.phone .mission{margin-top:14px}
+
 /* ---------- 연출 패널 ---------- */
 .dot{position:fixed;left:6px;bottom:6px;width:14px;height:14px;border-radius:50%;background:rgba(255,255,255,.12);border:0;z-index:40}
 .director{position:fixed;right:16px;bottom:16px;width:380px;max-height:calc(100% - 32px);overflow:auto;background:#121a19;color:#d9e4e1;border-radius:14px;box-shadow:0 20px 50px rgba(0,0,0,.5);z-index:50;font-size:13px;display:none}
@@ -203,6 +289,7 @@ button:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px soli
 <body>
 <div class="stage">
   <div class="window" id="win">
+    <div class="statusbar" aria-hidden="true"><b id="sb-time">3:16</b><span class="sb-app" id="sb-app">한번더!</span><span class="sb-icons"><i class="sig"><i></i><i></i><i></i><i></i></i><span>LTE</span><i class="bat"><i></i></i></span></div>
     <div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span id="win-title">메신저</span>
       <span class="tray"><span class="badge" id="tray-badge">한번더! 켜짐</span><span id="clock">오후 3:16</span></span></div>
 
@@ -215,19 +302,20 @@ button:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px soli
       </nav>
       <aside class="rooms"><h2>채팅</h2><div id="room-list"></div></aside>
       <section class="chat">
-        <div class="chat-top"><div class="av sm" id="top-av"></div><div><b id="top-name"></b> <small id="top-cnt"></small></div></div>
+        <div class="chat-top"><span class="back-arrow" aria-hidden="true">‹</span><div class="av sm" id="top-av"></div><div><b id="top-name"></b> <small id="top-cnt"></small></div></div>
         <div class="msgs" id="msgs"></div>
         <div class="composer">
           <div class="toolbar" id="toolbar"></div>
           <div class="field"><div class="back" id="back" aria-hidden="true"></div><textarea id="input" placeholder="메시지를 입력하세요" spellcheck="false" aria-label="메시지 입력"></textarea></div>
-          <button class="send" id="send">전송</button>
+          <button class="send" id="send" aria-label="전송"><span class="send-txt">전송</span><svg class="send-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
         </div>
+        <div class="kbd" id="kbd" aria-hidden="true"><div class="kbd-strip" id="kbd-strip"></div><div class="kbd-keys" id="kbd-keys"></div></div>
         <div class="ov" id="ov" role="dialog" aria-labelledby="ov-title">
           <div class="ov-head"><span class="ov-icon">⚠️</span><div><strong id="ov-title"></strong><small id="ov-sub"></small></div><button class="ov-x" id="ov-x" aria-label="닫기">×</button></div>
           <div class="ov-label">이렇게 바꿔서 보내 볼까요?</div>
           <div class="chips" id="chips"></div>
           <div class="ov-acts"><button id="ov-edit">직접 고칠게요</button><button class="ghost" id="ov-keep">그대로 보낼게요</button></div>
-          <div class="ov-brand"><b id="ov-app">한번더!</b> · 이 컴퓨터 안에서만 분석해요</div>
+          <div class="ov-brand"><b id="ov-app">한번더!</b> · <span id="ov-where">이 컴퓨터 안에서만 분석해요</span></div>
         </div>
       </section>
     </div>
@@ -275,6 +363,7 @@ button:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px soli
 <div class="director" id="director" role="dialog" aria-label="연출 패널">
   <header><b>🎬 촬영 연출 패널</b><button id="dir-x" aria-label="패널 닫기">×</button></header>
   <section><h4>장면 (숫자 키 1~6)</h4><div class="scenes" id="scenes"></div></section>
+  <section><h4>화면 모양</h4><div class="acts"><button id="mode-phone">📱 휴대폰</button><button id="mode-pc">🖥 PC</button></div></section>
   <section><h4>지금 장면</h4><div class="acts">
     <button class="main" id="auto">▶ 대사 자동 입력</button><button id="restart">↺ 처음부터</button><button id="fs">⛶ 전체 화면</button></div>
     <p class="tip" id="scene-tip"></p></section>

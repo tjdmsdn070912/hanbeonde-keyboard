@@ -20,7 +20,8 @@
     reply: "어제 늦게 잠 ㅠ 걱정해 줘서 고마워",
     s5: "돼지냐 ㅋㅋ", s5flag: "돼지냐",
     s5sugs: "오늘 진짜 맛있게 먹더라ㅋㅋ\n너랑 밥 먹으면 재밌어ㅋㅋ\n이따 같이 매점 갈래?",
-    changed: 12, pct: 40
+    changed: 12, pct: 40,
+    mode: "phone"
   };
   var KEY = "hanbeonde-film-v1", PHOTO_KEY = "hanbeonde-film-photo";
   var photo = null;
@@ -232,13 +233,60 @@
     back.innerHTML = o + esc(t.slice(i)) + (t.endsWith("\n") ? " " : "");
   }
   function paintToolbar() {
-    var tb = $("toolbar");
-    if (!appOn()) { tb.classList.remove("on"); return; }
+    var tb = $("toolbar"), strip = $("kbd-strip"), html;
+    if (!appOn()) { tb.classList.remove("on"); strip.innerHTML = ""; return; }
     tb.classList.add("on");
-    if (result) tb.innerHTML = '<span class="pill bad">⚠️ ' + esc(cfg.app) + " · 상처 줄 수 있는 표현이 있어요</span>";
-    else if (input.value.trim()) tb.innerHTML = '<span class="pill ok">✓ ' + esc(cfg.app) + " · 좋아요, 다듬을 표현이 없어요</span>";
-    else tb.innerHTML = '<span class="pill ok">' + esc(cfg.app) + " · 보내기 전에 한 번 더 살펴볼게요</span>";
+    if (result) html = '<span class="pill bad">⚠️ ' + esc(cfg.app) + " · 상처 줄 수 있는 표현이 있어요</span>";
+    else if (input.value.trim()) html = '<span class="pill ok">✓ ' + esc(cfg.app) + " · 좋아요, 다듬을 표현이 없어요</span>";
+    else html = '<span class="pill ok">' + esc(cfg.app) + " · 보내기 전에 한 번 더 살펴볼게요</span>";
+    tb.innerHTML = html;
+    strip.innerHTML = html;
   }
+
+  // ---------------- 휴대폰 화면 키보드 (실제 키보드를 누르면 같은 자리 키가 눌린다) ----------------
+  var KROWS = [
+    { cls: "", keys: [["ㅂ", "KeyQ"], ["ㅈ", "KeyW"], ["ㄷ", "KeyE"], ["ㄱ", "KeyR"], ["ㅅ", "KeyT"], ["ㅛ", "KeyY"], ["ㅕ", "KeyU"], ["ㅑ", "KeyI"], ["ㅐ", "KeyO"], ["ㅔ", "KeyP"]] },
+    { cls: "r2", keys: [["ㅁ", "KeyA"], ["ㄴ", "KeyS"], ["ㅇ", "KeyD"], ["ㄹ", "KeyF"], ["ㅎ", "KeyG"], ["ㅗ", "KeyH"], ["ㅓ", "KeyJ"], ["ㅏ", "KeyK"], ["ㅣ", "KeyL"]] },
+    { cls: "", keys: [["⇧", "ShiftLeft", "sp mid"], ["ㅋ", "KeyZ"], ["ㅌ", "KeyX"], ["ㅊ", "KeyC"], ["ㅍ", "KeyV"], ["ㅠ", "KeyB"], ["ㅜ", "KeyN"], ["ㅡ", "KeyM"], ["⌫", "Backspace", "sp mid"]] },
+    { cls: "", keys: [["123", "Digit1", "sp mid"], ["🙂", "Quote", "sp"], ["", "Space", "wide"], [".", "Period", "sp"], ["↵", "Enter", "sp mid"]] }
+  ];
+  var JAMO_CODE = {}, SHIFTED = { "ㅃ": "KeyQ", "ㅉ": "KeyW", "ㄸ": "KeyE", "ㄲ": "KeyR", "ㅆ": "KeyT", "ㅒ": "KeyO", "ㅖ": "KeyP" };
+  function buildKeyboard() {
+    $("kbd-keys").innerHTML = KROWS.map(function (r) {
+      return '<div class="krow ' + r.cls + '">' + r.keys.map(function (k) {
+        JAMO_CODE[k[0]] = k[1];
+        return '<span data-code="' + k[1] + '" class="' + (k[2] || "") + '">' + (k[1] === "Space" ? "스페이스" : k[0]) + "</span>";
+      }).join("") + "</div>";
+    }).join("");
+  }
+  function flashCode(code) {
+    var el = document.querySelector('#kbd-keys [data-code="' + code + '"]');
+    if (!el) return;
+    el.classList.add("press");
+    setTimeout(function () { el.classList.remove("press"); }, 110);
+  }
+  function flashChar(ch) {
+    if (ch === " ") return flashCode("Space");
+    if (SHIFTED[ch]) { flashCode("ShiftLeft"); return flashCode(SHIFTED[ch]); }
+    if (JAMO_CODE[ch]) return flashCode(JAMO_CODE[ch]);
+    if (ch === "." || ch === "," || ch === "?" || ch === "!") return flashCode("Period");
+  }
+  input.addEventListener("keydown", function (e) { if (cfg.mode === "phone") flashCode(e.code); });
+
+  function applyMode() {
+    document.body.classList.toggle("phone", cfg.mode === "phone");
+    $("ov-where").textContent = cfg.mode === "phone" ? "이 휴대폰 안에서만 분석해요" : "이 컴퓨터 안에서만 분석해요";
+    $("mode-phone").classList.toggle("main", cfg.mode === "phone");
+    $("mode-pc").classList.toggle("main", cfg.mode !== "phone");
+    fit();
+  }
+  function fit() {
+    var w = $("win");
+    if (cfg.mode !== "phone") { w.style.transform = ""; return; }
+    var k = Math.min((window.innerHeight - 24) / 866, (window.innerWidth - 24) / 412);
+    w.style.transform = "scale(" + Math.max(0.3, k) + ")";
+  }
+  window.addEventListener("resize", fit);
   function update() {
     result = analyze(input.value);
     paintBack();
@@ -269,8 +317,10 @@
     $("ov-app").textContent = cfg.app;
     $("chips").innerHTML = result.sugs.map(function (s, i) { return '<button class="chip" data-i="' + i + '">' + esc(s) + "<span>이걸로 보내기</span></button>"; }).join("");
     ov.classList.add("on");
+    ov.parentElement.classList.add("warn");
+    $("msgs").scrollTop = $("msgs").scrollHeight;
   }
-  function hideOverlay() { ov.classList.remove("on"); }
+  function hideOverlay() { ov.classList.remove("on"); ov.parentElement.classList.remove("warn"); }
 
   $("chips").addEventListener("click", function (e) {
     var b = e.target.closest(".chip");
@@ -377,13 +427,13 @@
   function steps(target) {
     var out = [], pre = "", buf = [];
     Array.from(target).forEach(function (ch) {
-      if (isSyl(ch)) keysOf(ch).forEach(function (k) { buf.push(k); out.push({ t: pre + compose(buf), d: 95 }); });
-      else if (isJamo(ch)) { pre += compose(buf); buf = [ch]; out.push({ t: pre + ch, d: 110 }); }
-      else { pre += compose(buf) + ch; buf = []; out.push({ t: pre, d: ch === " " ? 170 : 130 }); }
+      if (isSyl(ch)) keysOf(ch).forEach(function (k) { buf.push(k); out.push({ t: pre + compose(buf), d: 95, k: k }); });
+      else if (isJamo(ch)) { pre += compose(buf); buf = [ch]; out.push({ t: pre + ch, d: 110, k: ch }); }
+      else { pre += compose(buf) + ch; buf = []; out.push({ t: pre, d: ch === " " ? 170 : 130, k: ch }); }
     });
     if (!out.length || out[out.length - 1].t !== target) {
       out = []; var acc = "";
-      Array.from(target).forEach(function (ch) { acc += ch; out.push({ t: acc, d: 120 }); });
+      Array.from(target).forEach(function (ch) { acc += ch; out.push({ t: acc, d: 120, k: ch }); });
     }
     return out;
   }
@@ -402,6 +452,7 @@
     (function next() {
       if (i >= st.length) { update(); schedulePause(); return; }
       input.value = st[i].t;
+      if (st[i].k) flashChar(st[i].k);
       update();
       autoT = setTimeout(next, st[i].d + Math.random() * 40);
       i++;
@@ -456,6 +507,7 @@
         $("dl-bar").classList.remove("on");
         $("dl-txt").textContent = "이제 메신저에서 " + cfg.app + "가 함께해요";
         $("tray-badge").classList.add("on");
+        $("sb-app").classList.add("on");
       }, 1100);
     })();
   });
@@ -479,9 +531,10 @@
     var c = changed;
     for (var round = 0; c > 0 && round < 20; round++) for (var d = 0; d < 7 && c > 0; d++) if (chg[d] < det[d]) { chg[d]++; c--; }
     var labels = ["화", "수", "목", "금", "토", "일", "오늘"];
-    var W = 560, H = 230, L = 28, B = 26, T = 10, max = Math.max.apply(null, det.concat([2]));
+    var small = cfg.mode === "phone";
+    var W = small ? 320 : 560, H = small ? 190 : 230, L = small ? 22 : 28, B = 26, T = 10, max = Math.max.apply(null, det.concat([2]));
     if (max % 2) max++;
-    var iw = W - L, ih = H - B - T, gw = iw / 7, bw = 18;
+    var iw = W - L, ih = H - B - T, gw = iw / 7, bw = small ? 12 : 18;
     var y = function (v) { return T + ih - v / max * ih; };
     var s = '<svg viewBox="0 0 ' + W + " " + H + '" preserveAspectRatio="none" role="img" aria-label="요일별 감지된 표현과 바꿔서 보낸 횟수">';
     [0, max / 2, max].forEach(function (v) { s += '<line x1="' + L + '" x2="' + W + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="#e5ebe9"/><text x="' + (L - 8) + '" y="' + (y(v) + 4) + '" text-anchor="end">' + v + "</text>"; });
@@ -517,6 +570,10 @@
     $("tray-badge").textContent = cfg.app + " 켜짐";
     $("tray-badge").classList.toggle("on", n >= 3 || (n === 2 && false));
     $("clock").textContent = n === 3 ? "오전 8:42" : n === 4 ? "오전 11:52" : "오후 3:16";
+    $("sb-time").textContent = $("clock").textContent.replace(/^오[전후] /, "");
+    $("sb-app").textContent = cfg.app;
+    $("sb-app").classList.toggle("on", n >= 3);
+    $("kbd").classList.toggle("hide", sc.view !== "chat" || sc.room === "dm");
     hideOverlay();
     input.value = "";
     keepOnce = false;
@@ -559,13 +616,20 @@
     $("auto").style.display = SCENES[scene].line || SCENES[scene].view === "web" ? "" : "none";
   }
   $("scenes").addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) startScene(+b.dataset.i); });
-  $("auto").addEventListener("click", function () { dir.classList.remove("on"); autoType(); });
+  $("auto").addEventListener("click", function () { toggleDir(); autoType(); });
   $("restart").addEventListener("click", function () { startScene(scene); });
   $("fs").addEventListener("click", function () {
     var el = document.documentElement;
     try { (el.requestFullscreen || el.webkitRequestFullscreen).call(el); } catch (e) { hint("브라우저에서 F11을 눌러 전체 화면으로 바꿔 주세요"); }
   });
-  function toggleDir() { dir.classList.toggle("on"); }
+  function toggleDir() {
+    dir.classList.toggle("on");
+    if (!dir.classList.contains("on")) {
+      // 패널을 닫으면 바로 숫자 키·자동 입력이 먹도록 포커스를 화면으로 돌린다
+      if (document.activeElement) document.activeElement.blur();
+      if (SCENES[scene].view === "chat" && !input.disabled) input.focus();
+    }
+  }
   $("dot").addEventListener("click", toggleDir);
   $("dir-x").addEventListener("click", toggleDir);
   var hintT;
@@ -610,7 +674,7 @@
   });
 
   document.addEventListener("keydown", function (e) {
-    var inForm = e.target.closest && e.target.closest(".director");
+    var inForm = dir.classList.contains("on") && e.target.closest && e.target.closest(".director");
     if (e.key === "`" && !inForm) { e.preventDefault(); toggleDir(); return; }
     if (inForm) return;
     var typing = e.target === input;
@@ -618,6 +682,11 @@
     if (e.key === "Enter" && (e.ctrlKey || e.metaKey) && !typing) { e.preventDefault(); autoType(); }
   });
 
+  $("mode-phone").addEventListener("click", function () { cfg.mode = "phone"; saveCfg(); applyMode(); startScene(scene); });
+  $("mode-pc").addEventListener("click", function () { cfg.mode = "pc"; saveCfg(); applyMode(); startScene(scene); });
+
+  buildKeyboard();
+  applyMode();
   fillForm();
   startScene(0);
   dir.classList.add("on");
