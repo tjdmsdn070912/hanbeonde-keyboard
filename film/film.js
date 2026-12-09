@@ -304,8 +304,19 @@
   input.addEventListener("scroll", function () { back.scrollTop = input.scrollTop; });
   input.addEventListener("keydown", function (e) {
     if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); autoType(); return; }
-    if (e.key === "Enter" && !e.shiftKey && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); trySend(); }
+    if (e.key === "Enter" && !e.shiftKey) {
+      // 한글을 조합하는 중에 Enter를 누르면 글자만 확정되고 끝나서, 조합이 끝난 뒤 이어서 보낸다
+      if (e.isComposing || e.keyCode === 229) { sendAfterCompose = true; return; }
+      e.preventDefault();
+      trySend();
+    }
     if (e.key === "Escape") hideOverlay();
+  });
+  var sendAfterCompose = false;
+  input.addEventListener("compositionend", function () {
+    if (!sendAfterCompose) return;
+    sendAfterCompose = false;
+    setTimeout(function () { input.value = input.value.replace(/\n$/, ""); trySend(); }, 0);
   });
   $("send").addEventListener("click", trySend);
 
