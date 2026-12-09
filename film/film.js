@@ -576,6 +576,7 @@
   function startScene(n) {
     clearTimers();
     scene = n;
+    try { localStorage.setItem(KEY + "-scene", String(n)); } catch (e) {}
     var sc = SCENES[n];
     setView(sc.view);
     $("tray-badge").textContent = cfg.app + " 켜짐";
@@ -699,6 +700,9 @@
   buildKeyboard();
   applyMode();
   fillForm();
-  startScene(0);
+  // 처음 열면 #6 경고 장면부터 (마지막에 고른 장면을 기억)
+  var startAt = 3;
+  try { var sv = parseInt(localStorage.getItem(KEY + "-scene"), 10); if (sv >= 0 && sv < SCENES.length) startAt = sv; } catch (e) {}
+  startScene(startAt);
   dir.classList.add("on");
 })();
